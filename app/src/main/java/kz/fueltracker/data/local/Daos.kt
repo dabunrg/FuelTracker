@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CarDao {
-    @Query("SELECT * FROM car ORDER BY id")
+    @Query("SELECT * FROM car ORDER BY name")
     fun observeAll(): Flow<List<Car>>
 
     @Insert
