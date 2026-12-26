@@ -8,9 +8,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         Car::class, FuelEntry::class, ServiceRecord::class,
-        MaintenancePlan::class, FuelPrice::class, PricePoint::class,
+        MaintenancePlan::class, FuelPrice::class, PricePoint::class, CarSpec::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -18,6 +18,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun fuelEntryDao(): FuelEntryDao
     abstract fun serviceDao(): ServiceDao
     abstract fun fuelPriceDao(): FuelPriceDao
+    abstract fun carSpecDao(): CarSpecDao
 }
 
 /** 1-нұсқада бір ғана көлік болды. Ескі жазбалар жоғалмай, сол көлікке (id = 1) бекітіледі. */
@@ -41,5 +42,15 @@ object Migration1To2 : Migration(1, 2) {
 
     override fun migrate(db: SupportSQLiteDatabase) {
         STATEMENTS.forEach(db::execSQL)
+    }
+}
+
+/** 3-нұсқада мотор көлемі мен май мөлшері қосылды. Бұрынғы кестелер өзгермейді. */
+object Migration2To3 : Migration(2, 3) {
+    const val STATEMENT = "CREATE TABLE car_specs (carId INTEGER NOT NULL, engineLiters REAL NOT NULL, " +
+        "oilLiters REAL, PRIMARY KEY(carId))"
+
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(STATEMENT)
     }
 }

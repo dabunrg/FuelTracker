@@ -11,11 +11,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kz.fueltracker.AppContainer
+import kz.fueltracker.data.local.CarSpecDao
 import kz.fueltracker.data.local.MaintenancePlan
 import kz.fueltracker.data.local.ServiceRecord
 import kz.fueltracker.data.local.ServiceType
@@ -23,9 +24,37 @@ import kz.fueltracker.data.repository.CarOverview
 import kz.fueltracker.data.repository.CarRepository
 import kz.fueltracker.domain.InputError
 import kz.fueltracker.domain.InputValidator
+import kz.fueltracker.domain.OilAmount
+import kz.fueltracker.domain.OilChangeCost
+import kz.fueltracker.domain.OilVolume
 import kz.fueltracker.work.WorkScheduler
 
-data class ServiceUiState(val loading: Boolean = true, val overview: CarOverview = CarOverview())
+data class ServiceUiState(
+    val loading: Boolean = true,
+    val overview: CarOverview = CarOverview(),
+    val engineLiters: Double = 0.0,
+    /** null - мотор көлемі енгізілмеген. */
+    val oil: OilAmount? = null,
+)
+
+/** Май ауыстыру құнының есебі. */
+data class OilCostForm(
+    val liters: String = "",
+    val pricePerLiter: String = "",
+    val filter: String = "",
+    val work: String = "",
+) {
+    /** Литр мен 1 литр бағасы жазылғанша null. */
+    val total: Double?
+        get() {
+            val litersValue = InputValidator.parseDecimal(liters)?.takeIf { it > 0 && it <= 15 } ?: return null
+            val price = InputValidator.parseDecimal(pricePerLiter)?.takeIf { it > 0 } ?: return null
+            val filterValue = if (filter.isBlank()) 0.0 else InputValidator.parseDecimal(filter) ?: return null
+            val workValue = if (work.isBlank()) 0.0 else InputValidator.parseDecimal(work) ?: return null
+            if (filterValue < 0 || workValue < 0) return null
+            return OilChangeCost.total(litersValue, price, filterValue, workValue)
+        }
+}
 
 data class ServiceForm(
     val id: Long = 0,
@@ -50,18 +79,49 @@ data class PlanForm(
 
 class ServiceViewModel(
     private val repository: CarRepository,
+    specDao: CarSpecDao,
     private val scheduler: WorkScheduler,
 ) : ViewModel() {
 
-    val state: StateFlow<ServiceUiState> = repository.current
-        .map { ServiceUiState(loading = false, overview = it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ServiceUiState())
+    val state: StateFlow<ServiceUiState> = combine(repository.current, specDao.observeAll()) { overview, specs ->
+        val spec = specs.find { it.carId == overview.car.id }
+        ServiceUiState(
+            loading = false,
+            overview = overview,
+            engineLiters = spec?.engineLiters ?: 0.0,
+            oil = spec?.let { OilVolume.resolve(it.engineLiters, it.oilLiters) },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ServiceUiState())
 
     private val _form = MutableStateFlow<ServiceForm?>(null)
     val form: StateFlow<ServiceForm?> = _form.asStateFlow()
 
     private val _planForm = MutableStateFlow<PlanForm?>(null)
     val planForm: StateFlow<PlanForm?> = _planForm.asStateFlow()
+
+    private val _oilCost = MutableStateFlow<OilCostForm?>(null)
+    val oilCost: StateFlow<OilCostForm?> = _oilCost.asStateFlow()
+
+    fun openOilCost() {
+        // Сатып алуға ең көбі керек, ал моторға азынан бастап құяды
+        _oilCost.value = OilCostForm(liters = state.value.oil?.maxLiters?.toString().orEmpty())
+    }
+
+    fun updateOilCost(form: OilCostForm) {
+        _oilCost.value = form
+    }
+
+    fun closeOilCost() {
+        _oilCost.value = null
+    }
+
+    /** Есептелген соманы май ауыстыру жазбасына көшіреді. Пайдаланушы оны тексеріп барып сақтайды. */
+    fun oilCostToRecord() {
+        val total = _oilCost.value?.total ?: return
+        _oilCost.value = null
+        addWork(ServiceType.OIL)
+        _form.update { it?.copy(cost = "%.0f".format(Locale.US, total)) }
+    }
 
     /** «Жасалды» басылғанда түрі, күні және одометр дайын тұрады. */
     fun addWork(type: ServiceType) {
@@ -160,7 +220,7 @@ class ServiceViewModel(
 
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
-            initializer { ServiceViewModel(container.carRepository, container.scheduler) }
+            initializer { ServiceViewModel(container.carRepository, container.carSpecDao, container.scheduler) }
         }
     }
 }

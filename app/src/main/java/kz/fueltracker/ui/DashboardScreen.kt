@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -30,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,7 +66,8 @@ import kz.fueltracker.domain.InputError
 fun DashboardScreen(viewModel: DashboardViewModel, onOpenFuel: () -> Unit, onOpenService: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
-    val demoName = stringResource(R.string.demo_car)
+    val catalogOpen by viewModel.catalogOpen.collectAsStateWithLifecycle()
+    val exampleSuffix = stringResource(R.string.example_suffix)
 
     if (state.loading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -75,7 +78,7 @@ fun DashboardScreen(viewModel: DashboardViewModel, onOpenFuel: () -> Unit, onOpe
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        CarHeader(state.cars, state.overview.car, viewModel::selectCar, viewModel::addCar, viewModel::editCar)
+        CarHeader(state.cars, state.overview.car, viewModel::selectCar, viewModel::addCar, viewModel::openCatalog, viewModel::editCar)
         HeroCard(state)
         if (state.showStart) {
             StartCard(
@@ -83,7 +86,7 @@ fun DashboardScreen(viewModel: DashboardViewModel, onOpenFuel: () -> Unit, onOpe
                 onCar = viewModel::editCar,
                 onFuel = onOpenFuel,
                 onOil = onOpenService,
-                onDemo = { viewModel.addDemoCar(demoName) },
+                onDemo = viewModel::openCatalog,
             )
         }
         MaintenanceCard(state.nextWorks, onOpenService, viewModel::checkReminders)
@@ -105,8 +108,16 @@ fun DashboardScreen(viewModel: DashboardViewModel, onOpenFuel: () -> Unit, onOpe
     }
 
     form?.let {
-        CarFormDialog(it, viewModel::updateForm, viewModel::saveForm, viewModel::closeForm, viewModel::deleteCar)
+        CarFormDialog(
+            form = it,
+            onChange = viewModel::updateForm,
+            onSave = { viewModel.saveForm { name -> "$name ($exampleSuffix)" } },
+            onDismiss = viewModel::closeForm,
+            onDelete = viewModel::deleteCar,
+            onCatalog = viewModel::openCatalog,
+        )
     }
+    if (catalogOpen) CarCatalogDialog(viewModel::pickModel, viewModel::closeCatalog)
 }
 
 @Composable
@@ -115,6 +126,7 @@ private fun CarHeader(
     current: Car,
     onSelect: (Long) -> Unit,
     onAdd: () -> Unit,
+    onCatalog: () -> Unit,
     onEdit: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -160,6 +172,14 @@ private fun CarHeader(
                     onClick = {
                         open = false
                         onAdd()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.catalog_example)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        onCatalog()
                     },
                 )
             }
@@ -253,9 +273,9 @@ private fun StartCard(
         StartStep(1, stringResource(R.string.start_car), state.hasCar, onCar)
         StartStep(2, stringResource(R.string.start_fuel), state.hasFuel, onFuel)
         StartStep(3, stringResource(R.string.start_oil), state.hasOil, onOil)
-        if (!state.hasFuel && state.cars.size <= 1) {
+        if (!state.hasFuel) {
             OutlinedButton(onClick = onDemo, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.start_demo))
+                Text(stringResource(R.string.catalog_example))
             }
             Text(
                 stringResource(R.string.start_demo_hint),
@@ -355,10 +375,14 @@ private fun CarFormDialog(
     onSave: () -> Unit,
     onDismiss: () -> Unit,
     onDelete: (Long) -> Unit,
+    onCatalog: () -> Unit,
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val title = if (form.id == 0L) R.string.new_car else R.string.car_settings
     FormDialog(stringResource(title), onSave, onDismiss) {
+        OutlinedButton(onClick = onCatalog, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.catalog_pick))
+        }
         FormField(form.name, { onChange(form.copy(name = it)) }, R.string.car_name)
         Text(stringResource(R.string.fuel_type), style = MaterialTheme.typography.labelLarge)
         ChipRow(FuelType.entries, form.fuelType, { stringResource(it.label()) }) {
@@ -368,6 +392,27 @@ private fun CarFormDialog(
             form.odometer, { onChange(form.copy(odometer = it)) }, R.string.odometer,
             KeyboardType.Number, form.errors, setOf(InputError.ODOMETER),
         )
+        FormField(
+            form.engine, { onChange(form.copy(engine = it)) }, R.string.engine_volume,
+            KeyboardType.Decimal, form.errors, setOf(InputError.ENGINE), hint = stringResource(R.string.engine_hint),
+        )
+        FormField(
+            form.oil, { onChange(form.copy(oil = it)) }, R.string.oil_manual,
+            KeyboardType.Decimal, form.errors, setOf(InputError.OIL), hint = stringResource(R.string.oil_manual_hint),
+        )
+        if (form.id == 0L) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.example_switch))
+                    Text(
+                        stringResource(R.string.example_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = form.withExample, onCheckedChange = { onChange(form.copy(withExample = it)) })
+            }
+        }
         if (form.id != 0L) {
             TextButton(onClick = { confirmDelete = true }) {
                 Text(stringResource(R.string.delete_car), color = MaterialTheme.colorScheme.error)

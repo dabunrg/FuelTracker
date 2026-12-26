@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.room.Room
 import kz.fueltracker.data.local.AppDatabase
 import kz.fueltracker.data.local.Migration1To2
+import kz.fueltracker.data.local.Migration2To3
 import kz.fueltracker.data.remote.FuelPriceApi
 import kz.fueltracker.data.repository.CarRepository
 import kz.fueltracker.data.repository.PriceRepository
@@ -26,7 +27,7 @@ class FuelTrackerApp : Application() {
 /** Қолмен жасалған DI: объектілер бір жерде құрылады да, ViewModel мен Worker-ге беріледі. */
 class AppContainer(context: Context) {
     private val database = Room.databaseBuilder(context, AppDatabase::class.java, "fueltracker.db")
-        .addMigrations(Migration1To2)
+        .addMigrations(Migration1To2, Migration2To3)
         .build()
 
     val carRepository = CarRepository(
@@ -35,6 +36,7 @@ class AppContainer(context: Context) {
         database.serviceDao(),
     )
     val priceRepository = PriceRepository(database.fuelPriceDao(), FuelPriceApi.create())
+    val carSpecDao = database.carSpecDao()
     val notifier = MaintenanceNotifier(context)
     val scheduler = WorkScheduler(context)
 }

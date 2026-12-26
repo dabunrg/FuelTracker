@@ -94,6 +94,8 @@ fun InputError.message(): Int = when (this) {
     InputError.COST -> R.string.error_cost
     InputError.FUTURE_DATE -> R.string.error_future_date
     InputError.INTERVAL -> R.string.error_interval
+    InputError.ENGINE -> R.string.error_engine
+    InputError.OIL -> R.string.error_oil
 }
 
 /** «Қалды: 1 200 км немесе 45 күн» */

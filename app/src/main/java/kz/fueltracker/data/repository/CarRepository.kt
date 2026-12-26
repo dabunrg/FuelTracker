@@ -9,6 +9,7 @@ import kz.fueltracker.data.local.Car
 import kz.fueltracker.data.local.CarDao
 import kz.fueltracker.data.local.FuelEntry
 import kz.fueltracker.data.local.FuelEntryDao
+import kz.fueltracker.data.local.FuelType
 import kz.fueltracker.data.local.MaintenancePlan
 import kz.fueltracker.data.local.ServiceDao
 import kz.fueltracker.data.local.ServiceRecord
@@ -117,9 +118,14 @@ class CarRepository(
     suspend fun deleteService(id: Long) = serviceDao.deleteRecord(id)
     suspend fun savePlan(plan: MaintenancePlan) = serviceDao.upsertPlan(plan.copy(carId = carIdOrCreate(plan.carId)))
 
-    suspend fun addDemoCar(name: String) {
-        val id = saveCar(Car(name = name, odometerKm = DemoData.START_ODOMETER))
-        fuelDao.insertAll(DemoData.fuel(id, today()))
+    suspend fun addDemoCar(
+        name: String,
+        fuelType: FuelType = FuelType.AI_95,
+        engineLiters: Double = 1.6,
+    ): Long {
+        val id = saveCar(Car(name = name, fuelType = fuelType, odometerKm = DemoData.START_ODOMETER))
+        fuelDao.insertAll(DemoData.fuel(id, today(), engineLiters, fuelType))
         serviceDao.insertRecords(DemoData.service(id, today()))
+        return id
     }
 }

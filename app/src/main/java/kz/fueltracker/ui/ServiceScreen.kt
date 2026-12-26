@@ -45,6 +45,7 @@ fun ServiceScreen(viewModel: ServiceViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
     val planForm by viewModel.planForm.collectAsStateWithLifecycle()
+    val oilCost by viewModel.oilCost.collectAsStateWithLifecycle()
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Box(Modifier.fillMaxSize()) {
@@ -56,6 +57,7 @@ fun ServiceScreen(viewModel: ServiceViewModel) {
                 contentPadding = ListPadding,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                item { OilCard(state.engineLiters, state.oil, viewModel::openOilCost) }
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -104,6 +106,9 @@ fun ServiceScreen(viewModel: ServiceViewModel) {
     form?.let { WorkFormDialog(it, viewModel::updateForm, viewModel::save, viewModel::closeForm) }
     planForm?.let {
         PlanFormDialog(it, viewModel::openPlan, viewModel::updatePlan, viewModel::savePlan, viewModel::closePlan)
+    }
+    oilCost?.let {
+        OilCostDialog(it, viewModel::updateOilCost, viewModel::oilCostToRecord, viewModel::closeOilCost)
     }
     deleteId?.let { id ->
         DeleteDialog(

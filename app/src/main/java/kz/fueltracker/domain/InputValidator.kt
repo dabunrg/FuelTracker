@@ -2,7 +2,7 @@ package kz.fueltracker.domain
 
 import kz.fueltracker.data.local.FuelEntry
 
-enum class InputError { ODOMETER, ODOMETER_ORDER, LITERS, PRICE, COST, FUTURE_DATE, INTERVAL }
+enum class InputError { ODOMETER, ODOMETER_ORDER, LITERS, PRICE, COST, FUTURE_DATE, INTERVAL, ENGINE, OIL }
 
 /** Формадағы мәтін күйінде: пайдаланушы әлі толық жазып бітпеген болуы мүмкін. */
 data class FuelForm(

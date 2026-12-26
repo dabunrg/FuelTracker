@@ -12,6 +12,7 @@ Android қосымшасы (4-топ, 5-тақырып). Интерфейс қа
 | Май ауыстыруды еске салу | `MaintenanceEvaluator`, `MaintenanceWorker`, `MaintenanceNotifier` |
 | Қосымша: басқа ТО түрлері, өз аралығымен | `MaintenancePlan`, `ServiceScreen` |
 | Қосымша: бірнеше көлік | `CarRepository`, `DashboardScreen` |
+| Қосымша: 27 көліктен тұратын тізім, мотор көлеміне қарай май мөлшері | `CarCatalog`, `OilVolume`, `OilCard` |
 | Қосымша: айлық шығын, отын шығыны мен баға графиктері | `MonthlyExpenses`, `Charts` |
 | Offline-first | Экран тек Room-ды бақылайды, желі Room-ды жаңартады |
 
@@ -41,7 +42,9 @@ WorkManager → Repository → хабарландыру
 
 Стек: Kotlin, Jetpack Compose, Coroutines/Flow, Room, Retrofit, WorkManager, LeakCanary, JUnit.
 
-Room базасы 2-нұсқада. `Migration1To2` бірінші нұсқадағы жазбаларды сақтап өтеді.
+Room базасы 3-нұсқада. `Migration1To2` және `Migration2To3` ескі жазбаларды сақтап өтеді.
+
+Май мөлшері: сенімді дерек табылған модельге нақты литр, қалғанына көлем бойынша аралық көрсетіледі. Екеуін де көліктің өз нұсқаулығымен салыстыру керек.
 
 API баға тарихын бермейді, сондықтан қосымша күніне бір бағадан өзі жинайды (`price_history`).
 
