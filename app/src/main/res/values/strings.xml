@@ -90,6 +90,8 @@
     <string name="maintenance_none">Соңғы жасалған жұмысты жазсаңыз, келесі мерзімін өзіміз есептейміз.</string>
     <string name="open_service">Сервисті ашу</string>
     <string name="notifications_off">Хабарландыру өшірулі, еске салу келмейді.</string>
+    <string name="fuel_total_title">Барлығы құйылды</string>
+    <string name="fuel_total">%1$s литр, %2$s ₸</string>
     <string name="fuel_empty_title">Құю әлі жоқ</string>
     <string name="fuel_empty_text">Әр құйған сайын одометр мен литрді жазыңыз, қалғанын қосымша есептейді.</string>
     <string name="last_odometer">Соңғысы: %1$s км</string>

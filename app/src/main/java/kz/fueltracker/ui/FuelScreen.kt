@@ -64,6 +64,13 @@ fun FuelScreen(viewModel: FuelViewModel) {
                     contentPadding = ListPadding,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    item {
+                        SectionCard(stringResource(R.string.fuel_total_title)) {
+                            val liters = formatNumber(state.entries.sumOf { it.liters })
+                            val money = formatNumber(state.entries.sumOf { it.totalCost }, 0)
+                            Text(stringResource(R.string.fuel_total, liters, money))
+                        }
+                    }
                     items(state.entries, key = { it.id }) { entry ->
                         FuelCard(
                             entry = entry,

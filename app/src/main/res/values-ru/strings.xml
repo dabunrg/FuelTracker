@@ -89,6 +89,8 @@
     <string name="maintenance_none">Запишите последнюю работу, и мы сами рассчитаем следующий срок.</string>
     <string name="open_service">Открыть сервис</string>
     <string name="notifications_off">Уведомления выключены, напоминания не придут.</string>
+    <string name="fuel_total_title">Всего заправлено</string>
+    <string name="fuel_total">%1$s л, %2$s ₸</string>
     <string name="fuel_empty_title">Заправок пока нет</string>
     <string name="fuel_empty_text">Записывайте одометр и литры при каждой заправке, остальное приложение посчитает само.</string>
     <string name="last_odometer">Последнее значение: %1$s км</string>
