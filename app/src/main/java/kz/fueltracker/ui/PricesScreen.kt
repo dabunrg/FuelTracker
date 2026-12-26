@@ -87,6 +87,10 @@ fun PricesScreen(viewModel: PricesViewModel) {
                 stringResource(R.string.prices_saved_at, formatTime(newest.savedAtMillis)),
                 style = MaterialTheme.typography.bodySmall,
             )
+            val threeDays = 3 * 24 * 60 * 60 * 1000L
+            if (System.currentTimeMillis() - newest.savedAtMillis > threeDays) {
+                Text(stringResource(R.string.prices_old), color = MaterialTheme.colorScheme.error)
+            }
             if (newest.sourceUpdatedAt.length >= 10) {
                 Text(
                     stringResource(R.string.prices_source_at, newest.sourceUpdatedAt.take(10)),

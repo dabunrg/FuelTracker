@@ -123,4 +123,5 @@
     <string name="channel_maintenance">Напоминания об обслуживании</string>
     <string name="notification_soon">Срок подходит. Откройте приложение.</string>
     <string name="notification_overdue">Срок вышел. После работы отметьте «Сделано».</string>
+    <string name="prices_old">Цены могли устареть</string>
 </resources>

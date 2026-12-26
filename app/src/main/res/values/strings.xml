@@ -124,4 +124,5 @@
     <string name="channel_maintenance">ТО еске салулары</string>
     <string name="notification_soon">Мерзімі жақындады. Ашып көріңіз.</string>
     <string name="notification_overdue">Мерзімі өтті. Жасаған соң «Жасалды» деп белгілеңіз.</string>
+    <string name="prices_old">Баға ескірген болуы мүмкін</string>
 </resources>
