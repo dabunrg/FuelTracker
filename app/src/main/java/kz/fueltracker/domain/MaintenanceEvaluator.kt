@@ -17,7 +17,7 @@ data class DueStatus(
 
 /** Кез келген ТО жұмысының мерзімі: жол немесе уақыт - қайсысы бұрын бітсе, сол шешеді. */
 object MaintenanceEvaluator {
-    const val SOON_KM = 500
+    const val SOON_KM = 1000
     const val SOON_DAYS = 14L
 
     /** Аралық 0 болса, сол шарт ескерілмейді (мысалы, аккумулятор тек уақытпен өлшенеді). */

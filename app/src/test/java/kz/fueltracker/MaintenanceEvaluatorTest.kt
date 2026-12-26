@@ -21,8 +21,8 @@ class MaintenanceEvaluatorTest {
 
     @Test
     fun `state changes at distance limits`() {
-        assertEquals(DueState.OK, evaluate(59_499).state)
-        assertEquals(DueState.SOON, evaluate(59_500).state)
+        assertEquals(DueState.OK, evaluate(58_999).state)
+        assertEquals(DueState.SOON, evaluate(59_000).state)
         assertEquals(DueState.SOON, evaluate(59_999).state)
         assertEquals(DueState.OVERDUE, evaluate(60_000).state)
         assertEquals(-200, evaluate(60_200).remainingKm)
