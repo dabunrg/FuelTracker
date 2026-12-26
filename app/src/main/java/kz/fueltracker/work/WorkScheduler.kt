@@ -39,7 +39,7 @@ class WorkScheduler(private val context: Context) {
     }
 
     companion object {
-        const val REMINDER_HOUR = 10
+        const val REMINDER_HOUR = 9
 
         /** Келесі [hour]:00-ге дейінгі минут. */
         fun minutesUntil(now: LocalDateTime, hour: Int): Long {
