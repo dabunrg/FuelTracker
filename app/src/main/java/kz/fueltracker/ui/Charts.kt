@@ -43,7 +43,7 @@ fun LineChart(points: List<ChartPoint>, color: Color = MaterialTheme.colorScheme
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SmallText(range)
-        Canvas(Modifier.fillMaxWidth().height(130.dp).semantics { contentDescription = range }) {
+        Canvas(Modifier.fillMaxWidth().height(160.dp).semantics { contentDescription = range }) {
             val inset = 8.dp.toPx()
             val chartHeight = size.height - inset * 2
             val firstDay = points.first().day
