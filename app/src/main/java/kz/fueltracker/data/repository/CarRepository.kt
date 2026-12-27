@@ -14,6 +14,7 @@ import kz.fueltracker.data.local.MaintenancePlan
 import kz.fueltracker.data.local.ServiceDao
 import kz.fueltracker.data.local.ServiceRecord
 import kz.fueltracker.data.local.ServiceType
+import kz.fueltracker.domain.DemoCarPreset
 import kz.fueltracker.domain.DemoData
 import kz.fueltracker.domain.DueStatus
 import kz.fueltracker.domain.MaintenanceEvaluator
@@ -127,5 +128,18 @@ class CarRepository(
         fuelDao.insertAll(DemoData.fuel(id, today(), engineLiters, fuelType))
         serviceDao.insertRecords(DemoData.service(id, today()))
         return id
+    }
+
+    suspend fun addDemoFleet(): List<Pair<Long, DemoCarPreset>> {
+        val t = today()
+        val existingNames = cars.first().map { it.name }.toSet()
+        return DemoData.fleet.filter { it.name !in existingNames }.map { preset ->
+            val fuel = DemoData.fuel(0, t, preset.engineLiters, preset.fuelType, preset.startOdometer, preset.station)
+            val maxOdo = fuel.maxOfOrNull { it.odometerKm } ?: preset.startOdometer
+            val id = saveCar(Car(name = preset.name, fuelType = preset.fuelType, odometerKm = maxOdo))
+            fuelDao.insertAll(fuel.map { it.copy(carId = id) })
+            serviceDao.insertRecords(DemoData.service(id, t, maxOdo, preset.oilAgoDays, preset.oilAgoKm))
+            id to preset
+        }
     }
 }

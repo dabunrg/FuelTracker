@@ -94,7 +94,8 @@ fun DashboardScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val form by viewModel.form.collectAsStateWithLifecycle()
-    val demoName = stringResource(R.string.demo_car)
+    val catalogOpen by viewModel.catalogOpen.collectAsStateWithLifecycle()
+    val exampleSuffix = stringResource(R.string.example_suffix)
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     var expensesY by remember { mutableIntStateOf(0) }
@@ -114,6 +115,7 @@ fun DashboardScreen(
                 onToggleLanguage = onToggleLanguage,
                 onSelectCar = viewModel::selectCar,
                 onAddCar = viewModel::addCar,
+                onDemoFleet = viewModel::addDemoFleet,
                 onEditCar = viewModel::editCar,
                 onCheckReminders = viewModel::checkReminders,
             )
@@ -139,7 +141,8 @@ fun DashboardScreen(
                     onCar = viewModel::editCar,
                     onFuel = onOpenFuel,
                     onOil = onOpenService,
-                    onDemo = { viewModel.addDemoCar(demoName) }
+                    onDemo = viewModel::openCatalog,
+                    onDemoFleet = viewModel::addDemoFleet,
                 )
             }
             MaintenanceCard(state.nextWorks, onOpenService, viewModel::checkReminders)
@@ -165,8 +168,15 @@ fun DashboardScreen(
     }
 
     form?.let {
-        CarFormDialog(it, viewModel::updateForm, viewModel::saveForm, viewModel::closeForm, viewModel::deleteCar)
+        CarFormDialog(
+            form = it,
+            onChange = viewModel::updateForm,
+            onSave = { viewModel.saveForm { name -> "$name ($exampleSuffix)" } },
+            onDismiss = viewModel::closeForm,
+            onDelete = viewModel::deleteCar,
+        )
     }
+    if (catalogOpen) CarCatalogDialog(viewModel::pickModel, viewModel::closeCatalog)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -179,6 +189,7 @@ fun DashboardTopBar(
     onToggleLanguage: (String) -> Unit,
     onSelectCar: (Long) -> Unit,
     onAddCar: () -> Unit,
+    onDemoFleet: () -> Unit,
     onEditCar: () -> Unit,
     onCheckReminders: () -> Unit,
 ) {
@@ -248,6 +259,14 @@ fun DashboardTopBar(
                             onClick = {
                                 open = false
                                 onAddCar()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.demo_fleet_btn)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_car), contentDescription = null) },
+                            onClick = {
+                                open = false
+                                onDemoFleet()
                             }
                         )
                     }
@@ -550,7 +569,14 @@ fun StatChip(title: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun OnboardingSection(state: DashboardUiState, onCar: () -> Unit, onFuel: () -> Unit, onOil: () -> Unit, onDemo: () -> Unit) {
+fun OnboardingSection(
+    state: DashboardUiState,
+    onCar: () -> Unit,
+    onFuel: () -> Unit,
+    onOil: () -> Unit,
+    onDemo: () -> Unit,
+    onDemoFleet: () -> Unit,
+) {
     val stepsCompleted = listOf(state.hasCar, state.hasFuel, state.hasOil).count { it }
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -601,6 +627,9 @@ fun OnboardingSection(state: DashboardUiState, onCar: () -> Unit, onFuel: () -> 
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                 ) {
                     Text(stringResource(R.string.start_demo), fontWeight = FontWeight.SemiBold)
+                }
+                TextButton(onClick = onDemoFleet, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.demo_fleet_btn))
                 }
                 Text(
                     stringResource(R.string.start_demo_hint),

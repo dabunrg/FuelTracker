@@ -179,6 +179,15 @@ class DashboardViewModel(
         }
     }
 
+    fun addDemoFleet() {
+        viewModelScope.launch {
+            repository.addDemoFleet().forEach { (id, preset) ->
+                specDao.upsert(CarSpec(id, preset.engineLiters, preset.oilLiters))
+            }
+            scheduler.checkNow()
+        }
+    }
+
     fun checkReminders() = scheduler.checkNow()
 
     companion object {

@@ -128,26 +128,12 @@ class CarRepositoryTest {
         assertEquals(60, WorkScheduler.minutesUntil(LocalDateTime.of(2026, 6, 1, 9, 0), 10))
         assertEquals(24 * 60, WorkScheduler.minutesUntil(LocalDateTime.of(2026, 6, 1, 10, 0), 10))
     }
-@Test
-
-val car =
-
-fun `deleting one fuel entry keeps the others`() = runBlocking {
-
-repository.saveCar(Car()) repository.saveFue
-
-l(FuelEntry(1, car, today,
-
-500, 40.0, 313.0, true)) repository.saveFue
-
-l(FuelEntry(2, car, today, 900, 35.0, 313.0, true))
-
-repository.deleteFuel(1)
-
-assertEquals(list0f(2L), repository.current
-
-.first().fuel.map
-
-{ it.id })
-   }
+    @Test
+    fun `deleting one fuel entry keeps the others`() = runBlocking {
+        val car = repository.saveCar(Car())
+        repository.saveFuel(FuelEntry(1, car, today, 500, 40.0, 313.0, true))
+        repository.saveFuel(FuelEntry(2, car, today, 900, 35.0, 313.0, true))
+        repository.deleteFuel(1)
+        assertEquals(listOf(2L), repository.current.first().fuel.map { it.id })
+    }
 }
