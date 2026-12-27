@@ -126,4 +126,11 @@
     <string name="notification_soon">Срок подходит. Откройте приложение.</string>
     <string name="notification_overdue">Срок вышел. После работы отметьте «Сделано».</string>
     <string name="prices_old">Цены могли устареть</string>
+    <string name="quick_fuel">Заправка</string>
+    <string name="quick_oil">Замена масла</string>
+    <string name="quick_service">ТО и сервис</string>
+    <string name="quick_expenses">Расходы</string>
+    <string name="consumption_based_on">Данные основаны на последних заправках</string>
+    <string name="onboarding_progress">%1$d из %2$d</string>
+    <string name="add_short">+ Добавить</string>
 </resources>

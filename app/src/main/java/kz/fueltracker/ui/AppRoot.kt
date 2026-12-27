@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -34,7 +35,12 @@ private enum class Tab(val route: String, @StringRes val label: Int) {
 }
 
 @Composable
-fun AppRoot(container: AppContainer) {
+fun AppRoot(
+    container: AppContainer,
+    isDarkTheme: Boolean = false,
+    onToggleTheme: () -> Unit = {},
+    onToggleLanguage: (String) -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -48,7 +54,7 @@ fun AppRoot(container: AppContainer) {
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = currentRoute == tab.route,
@@ -76,6 +82,9 @@ fun AppRoot(container: AppContainer) {
             composable(Tab.HOME.route) {
                 DashboardScreen(
                     viewModel = viewModel(factory = DashboardViewModel.factory(container)),
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = onToggleTheme,
+                    onToggleLanguage = onToggleLanguage,
                     onOpenFuel = { openTab(Tab.FUEL) },
                     onOpenService = { openTab(Tab.SERVICE) },
                 )

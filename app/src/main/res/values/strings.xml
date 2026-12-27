@@ -127,4 +127,11 @@
     <string name="notification_soon">Мерзімі жақындады. Ашып көріңіз.</string>
     <string name="notification_overdue">Мерзімі өтті. Жасаған соң «Жасалды» деп белгілеңіз.</string>
     <string name="prices_old">Баға ескірген болуы мүмкін</string>
+    <string name="quick_fuel">Құю</string>
+    <string name="quick_oil">Май ауыстыру</string>
+    <string name="quick_service">ТО және сервис</string>
+    <string name="quick_expenses">Шығындар</string>
+    <string name="consumption_based_on">Соңғы құюлар бойынша есептелді</string>
+    <string name="onboarding_progress">%1$d / %2$d</string>
+    <string name="add_short">+ Қосу</string>
 </resources>
