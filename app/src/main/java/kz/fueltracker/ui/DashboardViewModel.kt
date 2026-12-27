@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -89,6 +90,27 @@ class DashboardViewModel(
 
     private val _form = MutableStateFlow<CarForm?>(null)
     val form: StateFlow<CarForm?> = _form.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val existing = repository.cars.first()
+            if (existing.isEmpty()) {
+                repository.addDemoFleet().forEach { (id, preset) ->
+                    specDao.upsert(CarSpec(id, preset.engineLiters, preset.oilLiters))
+                }
+                scheduler.checkNow()
+            } else {
+                val seen = mutableSetOf<String>()
+                existing.forEach { car ->
+                    val key = car.name.trim()
+                    if (key.isNotEmpty() && !seen.add(key)) {
+                        repository.deleteCar(car.id)
+                        specDao.delete(car.id)
+                    }
+                }
+            }
+        }
+    }
 
     fun editCar() {
         val overview = state.value.overview
@@ -176,15 +198,6 @@ class DashboardViewModel(
         viewModelScope.launch {
             repository.deleteCar(id)
             specDao.delete(id)
-        }
-    }
-
-    fun addDemoFleet() {
-        viewModelScope.launch {
-            repository.addDemoFleet().forEach { (id, preset) ->
-                specDao.upsert(CarSpec(id, preset.engineLiters, preset.oilLiters))
-            }
-            scheduler.checkNow()
         }
     }
 

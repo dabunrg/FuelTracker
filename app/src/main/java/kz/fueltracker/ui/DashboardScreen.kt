@@ -115,7 +115,6 @@ fun DashboardScreen(
                 onToggleLanguage = onToggleLanguage,
                 onSelectCar = viewModel::selectCar,
                 onAddCar = viewModel::addCar,
-                onDemoFleet = viewModel::addDemoFleet,
                 onEditCar = viewModel::editCar,
                 onCheckReminders = viewModel::checkReminders,
             )
@@ -142,7 +141,6 @@ fun DashboardScreen(
                     onFuel = onOpenFuel,
                     onOil = onOpenService,
                     onDemo = viewModel::openCatalog,
-                    onDemoFleet = viewModel::addDemoFleet,
                 )
             }
             MaintenanceCard(state.nextWorks, onOpenService, viewModel::checkReminders)
@@ -189,7 +187,6 @@ fun DashboardTopBar(
     onToggleLanguage: (String) -> Unit,
     onSelectCar: (Long) -> Unit,
     onAddCar: () -> Unit,
-    onDemoFleet: () -> Unit,
     onEditCar: () -> Unit,
     onCheckReminders: () -> Unit,
 ) {
@@ -259,14 +256,6 @@ fun DashboardTopBar(
                             onClick = {
                                 open = false
                                 onAddCar()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.demo_fleet_btn)) },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_car), contentDescription = null) },
-                            onClick = {
-                                open = false
-                                onDemoFleet()
                             }
                         )
                     }
@@ -575,7 +564,6 @@ fun OnboardingSection(
     onFuel: () -> Unit,
     onOil: () -> Unit,
     onDemo: () -> Unit,
-    onDemoFleet: () -> Unit,
 ) {
     val stepsCompleted = listOf(state.hasCar, state.hasFuel, state.hasOil).count { it }
     Column(
@@ -627,9 +615,6 @@ fun OnboardingSection(
                     border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                 ) {
                     Text(stringResource(R.string.start_demo), fontWeight = FontWeight.SemiBold)
-                }
-                TextButton(onClick = onDemoFleet, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.demo_fleet_btn))
                 }
                 Text(
                     stringResource(R.string.start_demo_hint),
